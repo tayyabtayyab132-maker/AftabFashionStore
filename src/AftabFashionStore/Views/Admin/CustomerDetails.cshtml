@@ -1,0 +1,55 @@
+@model ApplicationUser
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customer Details";
+    var orders = ViewBag.Orders as List<Order> ?? new List<Order>();
+    var addresses = ViewBag.Addresses as List<Address> ?? new List<Address>();
+}
+<h1 class="serif">@Model.FullName</h1>
+<p class="text-muted-soft">@Model.Email · @(Model.PhoneNumber ?? "No phone") · Joined @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</p>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel p-0 overflow-hidden">
+            <div class="p-3"><h4 class="serif mb-0">Order History</h4></div>
+            <div class="table-responsive">
+                <table class="table table-store align-middle mb-0">
+                    <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var o in orders)
+                        {
+                            <tr>
+                                <td class="fw-bold">@o.OrderNumber</td>
+                                <td>@o.PlacedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td>Rs. @o.Total.ToString("N0")</td>
+                                <td><span class="status-badge st-@o.Status">@o.Status</span></td>
+                                <td><a class="btn btn-sm btn-outline-plum" asp-action="OrderDetails" asp-route-id="@o.Id">Manage</a></td>
+                            </tr>
+                        }
+                        @if (orders.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted-soft py-4">No orders yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <h4 class="serif">Saved Addresses</h4>
+            @if (addresses.Count == 0)
+            {
+                <p class="text-muted-soft mb-0">No saved addresses.</p>
+            }
+            @foreach (var a in addresses)
+            {
+                <div class="border rounded-4 p-3 mb-2">
+                    <strong>@a.FullName</strong>
+                    @if (a.IsDefault) { <span class="badge-stock ms-1">Default</span> }
+                    <div class="text-muted-soft small">@a.Summary · @a.Phone</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<a class="btn btn-outline-plum mt-3" asp-action="Customers"><i class="bi bi-arrow-left me-1"></i>Back to Customers</a>

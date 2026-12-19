@@ -1,0 +1,52 @@
+# Aftab Fashion Store — app + SQL Server 2022
+#
+# Local development only. Change the SA password before using anywhere real:
+#   set the MSSQL_SA_PASSWORD environment variable, or edit the default below.
+# Usage:
+#   docker compose up --build
+#   then open http://localhost:8080
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: aftab-fashion-db
+    environment:
+      ACCEPT_EULA: "Y"
+      # LOCAL DEV DEFAULT ONLY — override with a real secret outside your laptop.
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-AftabFashion#Dev2026}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "14333:1433"
+    volumes:
+      - aftab-fashion-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # When using the CI-published image instead of building locally, comment
+    # the build section above and uncomment the next line (replace OWNER):
+    # image: ghcr.io/OWNER/aftab-fashion-store:latest
+    container_name: aftab-fashion-web
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=AftabFashionStoreDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-AftabFashion#Dev2026};TrustServerCertificate=True;MultipleActiveResultSets=true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - aftab-fashion-uploads:/app/wwwroot/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  aftab-fashion-sqldata:
+  aftab-fashion-uploads:

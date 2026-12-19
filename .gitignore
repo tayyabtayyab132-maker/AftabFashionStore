@@ -1,0 +1,27 @@
+## .NET / Visual Studio
+bin/
+obj/
+out/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+coverage*.xml
+
+## Secrets — never commit these
+appsettings.Production.json
+.env
+*.pfx
+
+## Uploads (keep the folder, ignore user files)
+src/AftabFashionStore/wwwroot/uploads/products/*
+!src/AftabFashionStore/wwwroot/uploads/products/.gitkeep
+
+## OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

@@ -1,0 +1,80 @@
+@model ReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reports";
+}
+<h1 class="serif">Sales Reports</h1>
+<p class="text-muted-soft">Cancelled orders are excluded from sales figures.</p>
+<div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-cash-stack"></i><div class="num">Rs. @Model.TotalSales.ToString("N0")</div><div class="text-muted-soft">Total Sales</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-box-seam"></i><div class="num">@Model.TotalOrders</div><div class="text-muted-soft">Valid Orders</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-receipt"></i><div class="num">Rs. @(Model.TotalOrders == 0 ? "0" : (Model.TotalSales / Model.TotalOrders).ToString("N0"))</div><div class="text-muted-soft">Average Order Value</div></div></div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-7">
+        <div class="panel p-0 overflow-hidden">
+            <div class="p-3"><h4 class="serif mb-0">Product-wise Sales</h4></div>
+            <div class="table-responsive">
+                <table class="table table-store align-middle mb-0">
+                    <thead><tr><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.ProductSales)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.ProductName</td>
+                                <td>@row.QuantitySold</td>
+                                <td class="fw-bold">Rs. @row.Revenue.ToString("N0")</td>
+                            </tr>
+                        }
+                        @if (Model.ProductSales.Count == 0)
+                        {
+                            <tr><td colspan="3" class="text-center text-muted-soft py-4">No sales yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel p-0 overflow-hidden">
+            <div class="p-3"><h4 class="serif mb-0">Order Status Report</h4></div>
+            <div class="table-responsive">
+                <table class="table table-store align-middle mb-0">
+                    <thead><tr><th>Status</th><th>Orders</th><th>Amount</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.StatusSummary)
+                        {
+                            <tr>
+                                <td><span class="status-badge st-@row.Status">@row.Status</span></td>
+                                <td>@row.Count</td>
+                                <td>Rs. @row.Amount.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel p-0 overflow-hidden mt-4">
+    <div class="p-3"><h4 class="serif mb-0">Recent Orders</h4></div>
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.RecentOrders)
+                {
+                    <tr>
+                        <td class="fw-bold">@o.OrderNumber</td>
+                        <td>@o.User?.FullName</td>
+                        <td>@o.PlacedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>Rs. @o.Total.ToString("N0")</td>
+                        <td><span class="status-badge st-@o.Status">@o.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

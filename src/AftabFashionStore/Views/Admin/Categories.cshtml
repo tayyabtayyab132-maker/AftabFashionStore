@@ -1,0 +1,34 @@
+@model List<Category>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Categories";
+}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="serif mb-0">Categories</h1>
+    <a class="btn btn-gold" asp-action="CreateCategory"><i class="bi bi-plus-lg me-1"></i>Add Category</a>
+</div>
+<div class="panel p-0 overflow-hidden mt-3">
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Name</th><th>Description</th><th>Products</th><th>Visible</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@c.Name</td>
+                        <td class="text-muted-soft">@c.Description</td>
+                        <td>@c.Products.Count</td>
+                        <td>@(c.IsActive ? "Yes" : "No")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-plum" asp-action="EditCategory" asp-route-id="@c.Id">Edit</a>
+                            <form asp-action="DeleteCategory" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  data-confirm="Delete category '@c.Name'?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

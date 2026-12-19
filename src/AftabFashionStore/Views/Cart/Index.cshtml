@@ -1,0 +1,90 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+<div class="container py-4">
+    <h1 class="serif">Shopping Cart</h1>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="panel text-center py-5 mt-3">
+            <i class="bi bi-bag display-4 text-muted-soft"></i>
+            <h4 class="mt-3">Your cart is empty</h4>
+            <p class="text-muted-soft">Beautiful things are waiting for you in the shop.</p>
+            <a class="btn btn-gold btn-lg" asp-controller="Shop" asp-action="Index">Start Shopping</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 mt-1">
+            <div class="col-lg-8">
+                <div class="panel p-0 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-store align-middle mb-0">
+                            <thead>
+                                <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    var variant = item.ProductVariant!;
+                                    var product = variant.Product!;
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="@(product.ImageUrl ?? "/images/products/placeholder.svg")" alt="@product.Name"
+                                                     style="width:64px;height:80px;object-fit:cover;border-radius:12px" />
+                                                <div>
+                                                    <a class="fw-bold" asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
+                                                    <div class="small text-muted-soft">@variant.Label · @variant.StockQuantity in stock</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Rs. @product.Price.ToString("N0")</td>
+                                        <td>
+                                            <form asp-action="Update" method="post" class="d-flex align-items-center gap-2">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <span class="qty-stepper">
+                                                    <button type="button" data-delta="-1" aria-label="Decrease">−</button>
+                                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@variant.StockQuantity" />
+                                                    <button type="button" data-delta="1" aria-label="Increase">+</button>
+                                                </span>
+                                                <button class="btn btn-sm btn-outline-plum" type="submit">Update</button>
+                                            </form>
+                                        </td>
+                                        <td class="fw-bold">Rs. @((product.Price * item.Quantity).ToString("N0"))</td>
+                                        <td>
+                                            <form asp-action="Remove" method="post" data-confirm="Remove this item from your cart?">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <a class="btn btn-outline-plum mt-3" asp-controller="Shop" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Continue Shopping</a>
+            </div>
+            <div class="col-lg-4">
+                <div class="panel">
+                    <h4 class="serif">Order Summary</h4>
+                    <div class="summary-row"><span>Subtotal</span><span>Rs. @Model.Subtotal.ToString("N0")</span></div>
+                    <div class="summary-row">
+                        <span>Delivery</span>
+                        <span>@(Model.DeliveryFee == 0 ? "FREE" : $"Rs. {Model.DeliveryFee:N0}")</span>
+                    </div>
+                    @if (Model.DeliveryFee > 0)
+                    {
+                        <div class="small text-muted-soft py-1">Add Rs. @((5000 - Model.Subtotal).ToString("N0")) more for free delivery.</div>
+                    }
+                    <div class="summary-row total"><span>Total</span><span>Rs. @Model.Total.ToString("N0")</span></div>
+                    <a class="btn btn-gold btn-lg w-100 mt-3" asp-controller="Checkout" asp-action="Index">
+                        Proceed to Checkout <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <div class="small text-muted-soft text-center mt-2"><i class="bi bi-cash-coin me-1"></i>Cash on Delivery</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

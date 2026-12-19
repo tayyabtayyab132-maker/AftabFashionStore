@@ -1,0 +1,76 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Home";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var icons = new Dictionary<string, string>
+    {
+        ["Men"] = "bi-person-standing", ["Women"] = "bi-flower1",
+        ["Shoes"] = "bi-bootstrap", ["Accessories"] = "bi-gem"
+    };
+}
+<section class="hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-4 py-lg-4">
+            <div class="col-lg-7">
+                <div class="eyebrow mb-3">New Season Collection</div>
+                <h1>Look premium.<br />Feel confident.</h1>
+                <p class="fs-5 mt-3">Clothing, shoes and accessories hand-picked for everyday elegance — with Cash on Delivery across Pakistan and free delivery over Rs. 5,000.</p>
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <a class="btn btn-gold btn-lg" asp-controller="Shop" asp-action="Index"><i class="bi bi-bag-heart me-2"></i>Shop Now</a>
+                    <a class="btn btn-outline-light btn-lg rounded-pill" asp-controller="Shop" asp-action="Index" asp-route-categoryId="2">Women's Collection</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-card">
+                    <h4 class="serif mb-3">Why shop with us?</h4>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-cash-coin me-2 text-warning"></i>Cash on Delivery — pay at your door</li>
+                        <li class="mb-2"><i class="bi bi-truck me-2 text-warning"></i>Fast nationwide delivery</li>
+                        <li class="mb-2"><i class="bi bi-arrow-counterclockwise me-2 text-warning"></i>Easy size exchange</li>
+                        <li><i class="bi bi-shield-check me-2 text-warning"></i>Secure accounts &amp; order tracking</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="feature-strip mt-4">
+        <div class="feature-box"><i class="bi bi-truck"></i><div><strong>Free Delivery</strong><div class="text-muted-soft small">On orders over Rs. 5,000</div></div></div>
+        <div class="feature-box"><i class="bi bi-cash-stack"></i><div><strong>Cash on Delivery</strong><div class="text-muted-soft small">No card needed, ever</div></div></div>
+        <div class="feature-box"><i class="bi bi-patch-check"></i><div><strong>Quality Checked</strong><div class="text-muted-soft small">Every piece inspected</div></div></div>
+        <div class="feature-box"><i class="bi bi-headset"></i><div><strong>Friendly Support</strong><div class="text-muted-soft small">0300-1234567, 9am–9pm</div></div></div>
+    </div>
+
+    <h2 class="section-title mt-5">Shop by Category</h2>
+    <p class="text-muted-soft">Find your style in one tap.</p>
+    <div class="row g-3">
+        @foreach (var category in categories)
+        {
+            <div class="col-6 col-lg-3">
+                <a class="category-tile d-block" asp-controller="Shop" asp-action="Index" asp-route-categoryId="@category.Id">
+                    <i class="bi @(icons.TryGetValue(category.Name, out var icon) ? icon : "bi-tag")"></i>
+                    <h5 class="mt-2 mb-1">@category.Name</h5>
+                    <div class="text-muted-soft small">@category.Description</div>
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mt-5">
+        <div>
+            <h2 class="section-title">Featured Products</h2>
+            <p class="text-muted-soft mb-0">Our customers' favourite picks this season.</p>
+        </div>
+        <a class="btn btn-outline-plum" asp-controller="Shop" asp-action="Index">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 mt-2">
+        @foreach (var product in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="container">
+    <div class="auth-wrap panel shadow-sm">
+        <div class="text-center mb-4">
+            <div class="brand">Aftab <span>Fashion</span></div>
+            <h2 class="serif mt-2">Welcome back</h2>
+            <p class="text-muted-soft">Login to shop, track orders and checkout faster.</p>
+        </div>
+        <form asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="you@example.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Your password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-gold w-100 btn-lg">Login</button>
+        </form>
+        <div class="alert alert-light border mt-4 small mb-0">
+            <strong>Demo accounts</strong> (change passwords after setup):<br />
+            Admin: admin@aftabfashion.local / Admin@123<br />
+            Customer: customer@demo.local / Customer@123
+        </div>
+        <p class="text-center mt-3 mb-0">New here? <a asp-action="Register" class="fw-bold">Create an account</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

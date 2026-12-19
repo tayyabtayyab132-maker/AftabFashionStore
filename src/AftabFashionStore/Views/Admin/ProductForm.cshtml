@@ -1,0 +1,66 @@
+@model ProductFormViewModel
+@{
+    Layout = "_AdminLayout";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product";
+}
+<h1 class="serif">@ViewData["Title"]</h1>
+<form asp-action="@(isEdit ? "EditProduct" : "CreateProduct")" asp-route-id="@Model.Id" method="post"
+      enctype="multipart/form-data" class="panel mt-3">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="e.g. Embroidered Kurti" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                <option value="">-- Select category --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" type="number" step="1" min="1" />
+            <span asp-validation-for="Price" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CompareAtPrice" class="form-label"></label>
+            <input asp-for="CompareAtPrice" class="form-control" type="number" step="1" min="1" />
+            <span asp-validation-for="CompareAtPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ImageFile" class="form-label"></label>
+            <input asp-for="ImageFile" class="form-control" type="file" accept="image/*" />
+            <div class="form-text">JPG/PNG/WebP, max 5 MB. Leave empty to keep current image.</div>
+            @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+            {
+                <img src="@Model.CurrentImageUrl" alt="Current product image" class="mt-2 rounded-3" style="height:90px;object-fit:cover" />
+            }
+        </div>
+        <div class="col-12">
+            <label asp-for="VariantsText" class="form-label"></label>
+            <textarea asp-for="VariantsText" class="form-control" rows="5" style="font-family:Consolas,monospace"></textarea>
+            <div class="form-text">One variant per line, format: <code>Size|Colour|Stock</code> — example: <code>M|Black|20</code>. Stock is kept per size/colour.</div>
+            <span asp-validation-for="VariantsText" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6 form-check ms-2">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+        <div class="col-md-6 form-check ms-2">
+            <input asp-for="IsFeatured" class="form-check-input" />
+            <label asp-for="IsFeatured" class="form-check-label"></label>
+        </div>
+    </div>
+    <button class="btn btn-gold mt-3" type="submit">@(isEdit ? "Save Changes" : "Create Product")</button>
+    <a class="btn btn-outline-plum mt-3" asp-action="Products">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

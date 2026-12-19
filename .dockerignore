@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.git
+.gitignore
+.github
+docs
+tests
+*.md
+*.zip
+.vs

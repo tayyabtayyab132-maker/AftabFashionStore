@@ -1,0 +1,28 @@
+@model CategoryFormViewModel
+@{
+    Layout = "_AdminLayout";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Category" : "Add Category";
+}
+<h1 class="serif">@ViewData["Title"]</h1>
+<form asp-action="@(isEdit ? "EditCategory" : "CreateCategory")" asp-route-id="@Model.Id" method="post"
+      class="panel mt-3" style="max-width:620px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <button class="btn btn-gold" type="submit">@(isEdit ? "Save Changes" : "Create Category")</button>
+    <a class="btn btn-outline-plum" asp-action="Categories">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

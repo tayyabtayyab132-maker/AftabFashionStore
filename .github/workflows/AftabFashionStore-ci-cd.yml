@@ -1,0 +1,93 @@
+name: CI/CD Pipeline
+
+# Runs on every push and pull request.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/aftab-fashion-store
+
+jobs:
+  build-and-test:
+    name: Restore, Build and Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore NuGet packages
+        run: dotnet restore AftabFashionStore.sln
+
+      - name: Build (Release)
+        run: dotnet build AftabFashionStore.sln --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test AftabFashionStore.sln --configuration Release --no-build --verbosity normal
+
+      - name: Build Docker image (verification)
+        run: docker build -t aftab-fashion-store:ci .
+
+  publish-image:
+    name: Publish Docker Image to GHCR
+    needs: build-and-test
+    # Only publish from the main branch, never from pull requests.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+          docker build -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" .
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+
+  deploy:
+    name: Deployment (Docker host)
+    needs: publish-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deployment instructions
+        run: |
+          IMAGE=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
+          echo "Image published: $IMAGE:latest"
+          echo ""
+          echo "This project has no Azure account, so deployment targets any"
+          echo "Docker host (VPS / university server / home server):"
+          echo ""
+          echo "  1. Copy docker-compose.yml to the host."
+          echo "  2. In docker-compose.yml, comment the build section and set:"
+          echo "       image: $IMAGE:latest"
+          echo "  3. Set a strong MSSQL_SA_PASSWORD environment variable."
+          echo "  4. Run:  docker compose pull && docker compose up -d"
+          echo ""
+          echo "The app applies EF Core migrations and seeds demo data on"
+          echo "startup, so no manual database step is needed."
+          echo "To enable automatic SSH deployment later, add DEPLOY_HOST,"
+          echo "DEPLOY_USER and DEPLOY_SSH_KEY secrets and an ssh step here."

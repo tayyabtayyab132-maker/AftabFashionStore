@@ -1,0 +1,46 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+}
+<h1 class="serif">Dashboard</h1>
+<p class="text-muted-soft">Welcome back, Admin. Here is your store at a glance.</p>
+<div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-people"></i><div class="num">@Model.TotalCustomers</div><div class="text-muted-soft">Registered Customers</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-bag-heart"></i><div class="num">@Model.TotalProducts</div><div class="text-muted-soft">Total Products</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-box-seam"></i><div class="num">@Model.TotalOrders</div><div class="text-muted-soft">Total Orders</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-cash-stack"></i><div class="num">Rs. @Model.TotalSales.ToString("N0")</div><div class="text-muted-soft">Total Sales</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-hourglass-split"></i><div class="num">@Model.PendingOrders</div><div class="text-muted-soft">Pending Orders</div>
+        <a class="btn btn-sm btn-gold mt-2" asp-action="Orders" asp-route-status="Pending">Review Pending</a></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-exclamation-triangle"></i><div class="num">@Model.LowStockVariants</div><div class="text-muted-soft">Low-Stock Variants (≤ 3)</div>
+        <a class="btn btn-sm btn-outline-plum mt-2" asp-action="Products">Manage Stock</a></div></div>
+</div>
+
+<div class="panel p-0 overflow-hidden mt-4">
+    <div class="p-3 d-flex justify-content-between align-items-center">
+        <h4 class="serif mb-0">Recent Orders</h4>
+        <a class="btn btn-sm btn-outline-plum" asp-action="Orders">All Orders</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var order in Model.RecentOrders)
+                {
+                    <tr>
+                        <td class="fw-bold">@order.OrderNumber</td>
+                        <td>@order.User?.FullName<div class="small text-muted-soft">@order.User?.Email</div></td>
+                        <td>@order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td class="fw-bold">Rs. @order.Total.ToString("N0")</td>
+                        <td><span class="status-badge st-@order.Status">@order.Status</span></td>
+                        <td><a class="btn btn-sm btn-outline-plum" asp-action="OrderDetails" asp-route-id="@order.Id">Manage</a></td>
+                    </tr>
+                }
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted-soft py-4">No orders yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

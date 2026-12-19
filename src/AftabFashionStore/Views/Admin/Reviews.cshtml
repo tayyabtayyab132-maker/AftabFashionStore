@@ -1,0 +1,36 @@
+@model List<Review>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reviews";
+}
+<h1 class="serif">Review Moderation</h1>
+<p class="text-muted-soft">Delete any inappropriate review. Reviews can only be written by customers who purchased the product.</p>
+<div class="panel p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.Product?.Name</td>
+                        <td>@r.User?.FullName<div class="small text-muted-soft">@r.User?.Email</div></td>
+                        <td><span class="stars">@for (var i = 1; i <= 5; i++) { <i class="bi @(i <= r.Rating ? "bi-star-fill" : "bi-star")"></i> }</span></td>
+                        <td style="max-width:340px">@r.Comment</td>
+                        <td>@r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            <form asp-action="DeleteReview" asp-route-id="@r.Id" method="post"
+                                  data-confirm="Delete this review?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted-soft py-4">No reviews yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

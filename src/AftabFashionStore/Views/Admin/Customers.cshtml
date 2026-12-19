@@ -1,0 +1,37 @@
+@model List<ApplicationUser>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customers";
+    var orderCounts = ViewBag.OrderCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+}
+<h1 class="serif">Customers</h1>
+<p class="text-muted-soft">@Model.Count registered customer(s).</p>
+<div class="panel p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Customer</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    var locked = c.LockoutEnd.HasValue && c.LockoutEnd > DateTimeOffset.UtcNow;
+                    <tr>
+                        <td><div class="fw-bold">@c.FullName</div><div class="small text-muted-soft">@c.Email</div></td>
+                        <td>@(c.PhoneNumber ?? "-")</td>
+                        <td>@c.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>@(orderCounts.TryGetValue(c.Id, out var n) ? n : 0)</td>
+                        <td>@if (locked) { <span class="badge-out">Locked</span> } else { <span class="badge-stock">Active</span> }</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-plum" asp-action="CustomerDetails" asp-route-id="@c.Id">View</a>
+                            <form asp-action="ToggleCustomerLock" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  data-confirm="@(locked ? "Unlock" : "Lock") this customer account?">
+                                <button class="btn btn-sm @(locked ? "btn-outline-success" : "btn-outline-danger")" type="submit">
+                                    @(locked ? "Unlock" : "Lock")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

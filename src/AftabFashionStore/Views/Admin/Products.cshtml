@@ -1,0 +1,52 @@
+@model List<Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products";
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h1 class="serif mb-0">Products</h1>
+    <a class="btn btn-gold" asp-action="CreateProduct"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+</div>
+<form method="get" class="panel my-3">
+    <div class="row g-2">
+        <div class="col-md-9"><input class="form-control" name="search" value="@ViewBag.Search" placeholder="Search products by name..." /></div>
+        <div class="col-md-3 d-grid"><button class="btn btn-outline-plum" type="submit">Search</button></div>
+    </div>
+</form>
+<div class="panel p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th>Featured</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@(p.ImageUrl ?? "/images/products/placeholder.svg")" alt="@p.Name"
+                                     style="width:48px;height:60px;object-fit:cover;border-radius:10px" />
+                                <div><div class="fw-bold">@p.Name</div><div class="small text-muted-soft">@p.Variants.Count variant(s)</div></div>
+                            </div>
+                        </td>
+                        <td>@p.Category?.Name</td>
+                        <td class="fw-bold">Rs. @p.Price.ToString("N0")</td>
+                        <td>
+                            @if (p.TotalStock == 0) { <span class="badge-out">Out of stock</span> }
+                            else if (p.TotalStock <= 5) { <span class="badge-soft">@p.TotalStock left</span> }
+                            else { <span class="badge-stock">@p.TotalStock</span> }
+                        </td>
+                        <td>@(p.IsActive ? "Yes" : "No")</td>
+                        <td>@(p.IsFeatured ? "★" : "—")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-plum" asp-action="EditProduct" asp-route-id="@p.Id">Edit</a>
+                            <form asp-action="DeleteProduct" asp-route-id="@p.Id" method="post" class="d-inline"
+                                  data-confirm="Delete '@p.Name'? This cannot be undone.">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

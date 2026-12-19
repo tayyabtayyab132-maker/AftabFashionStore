@@ -1,0 +1,44 @@
+@model List<Order>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Orders";
+    var current = ViewBag.Status as OrderStatus?;
+}
+<h1 class="serif">Orders</h1>
+<div class="d-flex gap-2 flex-wrap my-3">
+    <a class="badge-soft" asp-action="Orders">All</a>
+    @foreach (var s in Enum.GetValues<OrderStatus>())
+    {
+        <a class="badge-soft" asp-action="Orders" asp-route-status="@s">@s</a>
+    }
+</div>
+@if (current.HasValue)
+{
+    <p class="text-muted-soft">Showing <strong>@current</strong> orders (@Model.Count).</p>
+}
+<div class="panel p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-store align-middle mb-0">
+            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@o.OrderNumber</td>
+                        <td>@o.User?.FullName<div class="small text-muted-soft">@o.ShippingPhone</div></td>
+                        <td>@o.PlacedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>@o.Items.Sum(i => i.Quantity)</td>
+                        <td class="fw-bold">Rs. @o.Total.ToString("N0")</td>
+                        <td><span class="status-badge st-@o.Status">@o.Status</span></td>
+                        <td>@(o.Payment?.Status.ToString() ?? "-")</td>
+                        <td><a class="btn btn-sm btn-outline-plum" asp-action="OrderDetails" asp-route-id="@o.Id">Manage</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted-soft py-4">No orders found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

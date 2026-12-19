@@ -1,0 +1,64 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+    var addresses = ViewBag.Addresses as List<Address> ?? new List<Address>();
+}
+<div class="container py-4">
+    <h1 class="serif">My Profile</h1>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="panel text-center h-100">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:84px;height:84px;background:#f3ead3;font-size:2.2rem;color:#a8842f">
+                    <i class="bi bi-person"></i>
+                </div>
+                <h4 class="mb-1">@Model.FullName</h4>
+                <div class="text-muted-soft">@Model.Email</div>
+                <div class="text-muted-soft">@(Model.PhoneNumber ?? "No phone saved")</div>
+                <div class="badge-soft d-inline-block mt-3">@ViewBag.OrderCount order(s) placed</div>
+                <div class="d-grid gap-2 mt-4">
+                    <a class="btn btn-gold" asp-action="Edit"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+                    <a class="btn btn-outline-plum" asp-action="ChangePassword"><i class="bi bi-key me-1"></i>Change Password</a>
+                    <a class="btn btn-outline-plum" asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam me-1"></i>My Orders</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="panel h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="serif mb-0">Delivery Addresses</h4>
+                    <a class="btn btn-gold btn-sm" asp-action="CreateAddress"><i class="bi bi-plus-lg me-1"></i>Add Address</a>
+                </div>
+                @if (addresses.Count == 0)
+                {
+                    <p class="text-muted-soft mt-3">No address saved yet. Add one for faster checkout.</p>
+                }
+                else
+                {
+                    <div class="row g-3 mt-1">
+                        @foreach (var a in addresses)
+                        {
+                            <div class="col-md-6">
+                                <div class="border rounded-4 p-3 h-100">
+                                    <strong>@a.FullName</strong>
+                                    @if (a.IsDefault)
+                                    {
+                                        <span class="badge-stock ms-1">Default</span>
+                                    }
+                                    <div class="text-muted-soft small mt-1">@a.Summary</div>
+                                    <div class="text-muted-soft small"><i class="bi bi-telephone me-1"></i>@a.Phone</div>
+                                    <div class="mt-2 d-flex gap-2">
+                                        <a class="btn btn-sm btn-outline-plum" asp-action="EditAddress" asp-route-id="@a.Id">Edit</a>
+                                        <form asp-action="DeleteAddress" asp-route-id="@a.Id" method="post" data-confirm="Delete this address?">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

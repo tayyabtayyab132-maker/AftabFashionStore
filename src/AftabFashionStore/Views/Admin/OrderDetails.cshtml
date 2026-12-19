@@ -1,0 +1,74 @@
+@model Order
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h1 class="serif mb-0">Order @Model.OrderNumber</h1>
+    <span class="status-badge st-@Model.Status fs-6">@Model.Status</span>
+</div>
+<p class="text-muted-soft">
+    @Model.User?.FullName (@Model.User?.Email) · Placed @Model.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+</p>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-store align-middle mb-0">
+                    <thead><tr><th>Product</th><th>Size / Colour</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td>@item.Size / @item.Colour</td>
+                                <td>Rs. @item.UnitPrice.ToString("N0")</td>
+                                <td>@item.Quantity</td>
+                                <td class="fw-bold">Rs. @item.LineTotal.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="panel mt-3">
+            <h5 class="serif">Delivery To</h5>
+            <div class="fw-semibold">@Model.ShippingName</div>
+            <div class="text-muted-soft">@Model.ShippingAddress</div>
+            <div class="text-muted-soft"><i class="bi bi-telephone me-1"></i>@Model.ShippingPhone</div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel mb-3">
+            <h5 class="serif">Totals</h5>
+            <div class="summary-row"><span>Subtotal</span><span>Rs. @Model.Subtotal.ToString("N0")</span></div>
+            <div class="summary-row"><span>Delivery</span><span>@(Model.DeliveryFee == 0 ? "FREE" : $"Rs. {Model.DeliveryFee:N0}")</span></div>
+            <div class="summary-row total"><span>Total</span><span>Rs. @Model.Total.ToString("N0")</span></div>
+            <div class="small text-muted-soft mt-2">Cash on Delivery · Payment: <strong>@(Model.Payment?.Status.ToString() ?? "-")</strong></div>
+        </div>
+        <form asp-action="UpdateOrderStatus" asp-route-id="@Model.Id" method="post" class="panel">
+            <h5 class="serif">Update Order</h5>
+            <div class="mb-3">
+                <label class="form-label" for="status">Order status</label>
+                <select class="form-select" id="status" name="status">
+                    @foreach (var s in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@s</option>
+                    }
+                </select>
+                <div class="form-text">Cancelling restores stock automatically.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="paymentStatus">Payment status</label>
+                <select class="form-select" id="paymentStatus" name="paymentStatus">
+                    @foreach (var s in Enum.GetValues<PaymentStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Payment?.Status == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <button class="btn btn-gold w-100" type="submit">Save Update</button>
+        </form>
+    </div>
+</div>
+<a class="btn btn-outline-plum mt-3" asp-action="Orders"><i class="bi bi-arrow-left me-1"></i>Back to Orders</a>

@@ -1,0 +1,117 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+<div class="container py-4">
+    <h1 class="serif">Checkout</h1>
+    <form asp-action="PlaceOrder" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel mb-3">
+                    <h4 class="serif"><i class="bi bi-geo-alt text-gold me-2"></i>Delivery Address</h4>
+                    @if (Model.Addresses.Count > 0)
+                    {
+                        @foreach (var a in Model.Addresses)
+                        {
+                            <div class="border rounded-4 p-3 mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="AddressId" value="@a.Id"
+                                           id="addr-@a.Id" checked="@(Model.AddressId == a.Id)" />
+                                    <label class="form-check-label" for="addr-@a.Id">
+                                        <strong>@a.FullName</strong>
+                                        @if (a.IsDefault)
+                                        {
+                                            <span class="badge-stock ms-1">Default</span>
+                                        }
+                                        <span class="d-block text-muted-soft small">@a.Summary · @a.Phone</span>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="radio" name="AddressId" value="" id="addr-new" />
+                            <label class="form-check-label fw-semibold" for="addr-new">Use a new address</label>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted-soft">No saved address yet — fill in your delivery details below.</p>
+                    }
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <label asp-for="NewFullName" class="form-label"></label>
+                            <input asp-for="NewFullName" class="form-control" />
+                            <span asp-validation-for="NewFullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewPhone" class="form-label"></label>
+                            <input asp-for="NewPhone" class="form-control" placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="NewPhone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="NewLine1" class="form-label"></label>
+                            <input asp-for="NewLine1" class="form-control" placeholder="House, street, area" />
+                            <span asp-validation-for="NewLine1" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-7">
+                            <label asp-for="NewCity" class="form-label"></label>
+                            <input asp-for="NewCity" class="form-control" />
+                            <span asp-validation-for="NewCity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="NewPostalCode" class="form-label"></label>
+                            <input asp-for="NewPostalCode" class="form-control" />
+                            <span asp-validation-for="NewPostalCode" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 form-check ms-2">
+                            <input asp-for="SaveNewAddress" class="form-check-input" />
+                            <label asp-for="SaveNewAddress" class="form-check-label">Save this address for next time</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h4 class="serif"><i class="bi bi-cash-coin text-gold me-2"></i>Payment Method</h4>
+                    <div class="border rounded-4 p-3 d-flex gap-3 align-items-center">
+                        <i class="bi bi-cash-stack fs-2 text-gold"></i>
+                        <div>
+                            <strong>Cash on Delivery</strong>
+                            <div class="text-muted-soft small">Pay Rs. @Model.Total.ToString("N0") in cash when your order arrives. No card details needed.</div>
+                        </div>
+                        <span class="badge-stock ms-auto">Selected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="panel">
+                    <h4 class="serif">Order Summary</h4>
+                    @foreach (var item in Model.Items)
+                    {
+                        var variant = item.ProductVariant!;
+                        var product = variant.Product!;
+                        <div class="d-flex gap-3 py-2 border-bottom">
+                            <img src="@(product.ImageUrl ?? "/images/products/placeholder.svg")" alt="@product.Name"
+                                 style="width:52px;height:65px;object-fit:cover;border-radius:10px" />
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@product.Name</div>
+                                <div class="small text-muted-soft">@variant.Label · Qty @item.Quantity</div>
+                            </div>
+                            <div class="fw-bold">Rs. @((product.Price * item.Quantity).ToString("N0"))</div>
+                        </div>
+                    }
+                    <div class="summary-row mt-2"><span>Subtotal</span><span>Rs. @Model.Subtotal.ToString("N0")</span></div>
+                    <div class="summary-row"><span>Delivery</span><span>@(Model.DeliveryFee == 0 ? "FREE" : $"Rs. {Model.DeliveryFee:N0}")</span></div>
+                    <div class="summary-row total"><span>Total Payable</span><span>Rs. @Model.Total.ToString("N0")</span></div>
+                    <button type="submit" class="btn btn-gold btn-lg w-100 mt-3">
+                        <i class="bi bi-bag-check me-2"></i>Place Order
+                    </button>
+                    <div class="small text-muted-soft text-center mt-2">By placing this order you agree to pay on delivery.</div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
